@@ -19,7 +19,7 @@ export function resolveLines(invoice: Invoice, estimates: Estimate[]): ResolvedL
   const byId = new Map(estimates.map((e) => [e.id, e]))
   return invoice.lines.map((line) => {
     if (line.type === 'item') {
-      return { line, name: line.name, amount: round2(line.amount), currency: invoice.currency, missing: false }
+      return { line, name: line.name, amount: round2(line.amount), currency: line.currency ?? invoice.currency, missing: false }
     }
     const estimate = byId.get(line.estimateId)
     return {

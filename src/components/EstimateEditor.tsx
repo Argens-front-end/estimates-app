@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import type { Estimate, Project } from '../lib/types'
-import { CURRENCIES } from '../lib/types'
-import { currencyName, estimateTotal, formatMoney, formatNumber, plural, rowSum } from '../lib/money'
+import { estimateTotal, formatMoney, formatNumber, plural, rowSum } from '../lib/money'
 import { useNavigate } from 'react-router'
 import { paths } from '../lib/router'
 import { type ExportFormat, estimateDoc, exportDoc } from '../lib/exportDoc'
 import { ExportSheet } from './ExportSheet'
-import { Button, Combobox, Input, Menu } from 'glisse'
+import { CurrencyCombobox } from './CurrencyCombobox'
+import { Button, Input, Menu } from 'glisse'
 import { BackButton, NavBar } from './ui/NavBar'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { SwipeRow } from './ui/SwipeRow'
@@ -44,10 +44,6 @@ export function EstimateEditor({ estimate, projects, onChange, onDelete, onDupli
 
   const project = projects.find((p) => p.id === estimate.projectId)
   const parentPath = project ? paths.project(project.id) : paths.list()
-
-  const currencies: string[] = (CURRENCIES as readonly string[]).includes(estimate.currency)
-    ? [...CURRENCIES]
-    : [estimate.currency, ...CURRENCIES]
 
   return (
     <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+96px)]">
@@ -90,15 +86,10 @@ export function EstimateEditor({ estimate, projects, onChange, onDelete, onDupli
         />
         <div className="mt-2 flex items-center justify-between gap-3 pl-4">
           <span>Валюта</span>
-          <Combobox
-            aria-label="Валюта"
-            placeholder="Код или название"
+          <CurrencyCombobox
             className="min-w-0 flex-1 sm:max-w-72"
             value={estimate.currency}
-            // Clearing the field to search shouldn't leave the estimate without a currency.
-            onValueChange={(currency) => currency && set({ currency })}
-            items={currencies.map((c) => ({ value: c, label: `${c} — ${currencyName(c)}` }))}
-            empty="Валюта не найдена"
+            onChange={(currency) => set({ currency })}
           />
         </div>
       </Section>

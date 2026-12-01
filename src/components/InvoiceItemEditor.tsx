@@ -5,6 +5,7 @@ import { currencySymbol } from '../lib/money'
 import { uid } from '../lib/storage'
 import { paths, useGoBack } from '../lib/router'
 import { NumberInput } from './NumberInput'
+import { CurrencyCombobox } from './CurrencyCombobox'
 import { NavBar } from './ui/NavBar'
 import { Group, Section } from './ui/Group'
 import { Trash } from './ui/icons'
@@ -16,7 +17,7 @@ interface Props {
   onChange: (invoice: Invoice) => void
 }
 
-/** Full-screen page for adding or editing an invoice item: a name and an amount. */
+/** Full-screen page for adding or editing an invoice item: a name, an amount and its currency. */
 export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
   const isNew = lineId === null
   const existing = invoice.lines.find((l): l is InvoiceItemLine => l.type === 'item' && l.id === lineId)
@@ -24,13 +25,14 @@ export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
   // Checked once so the form doesn't flash "not found" right after deleting the line.
   const [found] = useState(isNew || existing !== undefined)
   const canSave = draft.name.trim().length > 0
+  const currency = draft.currency ?? invoice.currency
 
   const goBack = useGoBack()
   const close = () => goBack(paths.invoice(invoice.id))
 
   const save = () => {
     if (!canSave) return
-    const line = { ...draft, name: draft.name.trim() }
+    const line = { ...draft, name: draft.name.trim(), currency }
     onChange({
       ...invoice,
       lines: invoice.lines.some((l) => l.id === line.id)
@@ -95,7 +97,7 @@ export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
           </div>
         </Group>
 
-        <Section header="Сумма">
+        <Section header="Сумма и валюта">
           <NumberInput
             aria-label="Сумма"
             enterKeyHint="done"
@@ -103,8 +105,20 @@ export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
             className="w-full font-semibold tabular-nums"
             value={draft.amount}
             onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
-            trailing={currencySymbol(invoice.currency)}
+            trailing={currencySymbol(currency)}
           />
+          <div
+            className="mt-2 flex items-center justify-between gap-3 pl-4"
+            // Enter picks a currency; with nothing matching it shouldn't save the item with the previous one.
+            onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+          >
+            <span>Валюта</span>
+            <CurrencyCombobox
+              className="min-w-0 flex-1 sm:max-w-72"
+              value={currency}
+              onChange={(currency) => setDraft((d) => ({ ...d, currency }))}
+            />
+          </div>
         </Section>
 
         {!isNew && (

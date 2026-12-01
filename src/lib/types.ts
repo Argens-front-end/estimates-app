@@ -32,12 +32,14 @@ export interface InvoiceEstimateLine {
   estimateId: string
 }
 
-/** Free-form invoice line: just a name and an amount in the invoice currency. */
+/** Free-form invoice line: just a name and an amount. */
 export interface InvoiceItemLine {
   id: string
   type: 'item'
   name: string
   amount: number
+  /** Missing on lines saved before items had their own currency; the invoice currency applies then. */
+  currency?: string
 }
 
 export type InvoiceLine = InvoiceEstimateLine | InvoiceItemLine
@@ -48,7 +50,7 @@ export interface Invoice {
   title: string
   /** Assigned automatically on creation (next number within the project); not editable. */
   number: string
-  /** Currency of item lines; not editable, taken from the project's estimates on creation. */
+  /** Default currency of item lines; not editable, taken from the project's estimates on creation. */
   currency: string
   lines: InvoiceLine[]
   createdAt: string

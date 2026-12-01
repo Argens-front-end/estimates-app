@@ -60,7 +60,8 @@ function normalizeLine(v: unknown): InvoiceLine | null {
   if (v.type === 'estimate') return typeof v.estimateId === 'string' ? { id: str(v.id) || uid(), type: 'estimate', estimateId: v.estimateId } : null
   // Item lines from earlier versions had quantity × price instead of an amount.
   const amount = 'amount' in v ? num(v.amount) : num(v.quantity) * num(v.price)
-  return { id: str(v.id) || uid(), type: 'item', name: str(v.name), amount }
+  const currency = str(v.currency)
+  return { id: str(v.id) || uid(), type: 'item', name: str(v.name), amount, ...(currency ? { currency } : {}) }
 }
 
 function normalizeInvoice(v: unknown): Invoice | null {
