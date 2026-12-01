@@ -84,6 +84,20 @@
   }
 }
 
+/*
+ * Glisse draws invisible copies of menus, sheets, dialogs and segmented controls (opacity 0.01) for a moment
+ * after a page opens, so their first animation is smooth. Over the frosted glass they show through as blurred
+ * ghost text at the top of the page, so they are hidden outright; the first opening may take a few frames longer.
+ */
+.lg-menu-card[data-phase='ahead'],
+.lg-context-menu-card[data-phase='ahead'],
+.lg-combobox-card[data-phase='ahead'],
+:is(.lg-sheet, .lg-dialog)[data-ahead]:not([open]),
+.lg-ahead-thumb,
+[class*='lg-'] > [inert][aria-hidden='true'][class*='lg-'] {
+  visibility: hidden !important;
+}
+
 /* ---------- Page transitions (View Transitions API, see src/lib/pageTransitions.ts) ---------- */
 
 ::view-transition-old(root),
