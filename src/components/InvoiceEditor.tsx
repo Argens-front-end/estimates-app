@@ -74,7 +74,8 @@ export function InvoiceEditor({ invoice, project, estimates, onChange, onDelete 
           aria-label="Название инвойса"
           autoFocus={!invoice.title && invoice.lines.length === 0}
           size="lg"
-          className="w-full"
+          // Glisse caps inputs at 360px in unlayered CSS, which only an important utility overrides.
+          className="w-full max-w-none!"
           value={invoice.title}
           placeholder="Название инвойса"
           enterKeyHint="done"

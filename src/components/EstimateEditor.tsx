@@ -77,7 +77,8 @@ export function EstimateEditor({ estimate, projects, onChange, onDelete, onDupli
           aria-label="Название сметы"
           autoFocus={!estimate.title && estimate.rows.length === 0}
           size="lg"
-          className="w-full"
+          // Glisse caps inputs at 360px in unlayered CSS, which only an important utility overrides.
+          className="w-full max-w-none!"
           value={estimate.title}
           placeholder="Название сметы"
           enterKeyHint="done"
