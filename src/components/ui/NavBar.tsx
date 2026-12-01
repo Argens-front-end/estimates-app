@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import { Button } from 'glisse'
 import { ChevronLeft } from './icons'
 
@@ -16,46 +17,57 @@ interface Props {
  * Measured from the real layout, so a title that wraps onto several lines still switches at the right moment.
  */
 function useBarState(header: React.RefObject<HTMLElement | null>, largeTitle: React.RefObject<HTMLElement | null>) {
-  const [state, setState] = useState({ scrolled: false, titleHidden: false })
+  const { key } = useLocation()
+  const [state, setState] = useState({ key, scrolled: false, titleHidden: false, animate: false })
   useLayoutEffect(() => {
-    const update = () => {
+    const update = (animate: boolean) => {
       const barBottom = header.current?.getBoundingClientRect().bottom ?? 0
       const titleBottom = largeTitle.current?.getBoundingClientRect().bottom
       const scrolled = window.scrollY > 2
       const titleHidden = titleBottom === undefined || titleBottom <= barBottom
-      setState((s) => (s.scrolled === scrolled && s.titleHidden === titleHidden ? s : { scrolled, titleHidden }))
+      setState((s) =>
+        s.key === key && s.scrolled === scrolled && s.titleHidden === titleHidden
+          ? s
+          : { key, scrolled, titleHidden, animate },
+      )
     }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
+    // ScrollRestoration applies the new page's scroll in its own layout effect after this one,
+    // so measure on the next frame and without animation.
+    const frame = requestAnimationFrame(() => update(false))
+    const onScroll = () => update(true)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
     return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
     }
-  })
-  return state
+  }, [header, largeTitle, key])
+  // Every navigation starts with no bar background until the new page has been measured.
+  return state.key === key ? state : { key, scrolled: false, titleHidden: false, animate: false }
 }
 
 /** iOS 26 navigation bar: glass buttons float over the content, which fades out under the bar as it scrolls. */
 export function NavBar({ title, largeTitle, left, right, children }: Props) {
   const headerRef = useRef<HTMLElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const { scrolled, titleHidden } = useBarState(headerRef, titleRef)
+  const { scrolled, titleHidden, animate } = useBarState(headerRef, titleRef)
   const showCompact = !largeTitle || titleHidden
+  const fade = animate ? 'transition-opacity duration-200' : ''
 
   return (
     <>
       <header ref={headerRef} className="sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-x-0 top-0 -bottom-5 bg-bg/80 mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)] backdrop-blur-xl transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 top-0 -bottom-5 bg-bg/80 mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)] backdrop-blur-xl ${fade} ${
             scrolled ? 'opacity-100' : 'opacity-0'
           }`}
         />
         <div className="relative mx-auto grid h-14 max-w-2xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3">
           <div className="flex min-w-0 items-center justify-start gap-2">{left}</div>
           <div
-            className={`max-w-[50vw] truncate text-center text-[15px] font-semibold transition-opacity duration-200 sm:max-w-sm ${
+            className={`max-w-[50vw] truncate text-center text-[15px] font-semibold ${fade} sm:max-w-sm ${
               showCompact ? 'opacity-100' : 'opacity-0'
             }`}
           >
