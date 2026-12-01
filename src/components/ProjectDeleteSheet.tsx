@@ -1,6 +1,6 @@
 import type { Project } from '../lib/types'
 import { plural } from '../lib/money'
-import { ActionSheet } from './ui/Sheet'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 
 interface Props {
   project: Project | null
@@ -17,17 +17,18 @@ export function ProjectDeleteSheet({ project, estimateCount, invoiceCount, onClo
     invoiceCount > 0 && `${invoiceCount} ${plural(invoiceCount, 'инвойс', 'инвойса', 'инвойсов')}`,
   ].filter(Boolean)
   return (
-    <ActionSheet
+    <ConfirmDialog
       open={project !== null}
       onClose={onClose}
+      title={`Удалить «${name}»?`}
       message={
         contents.length > 0
-          ? `Объект «${name}» и всё, что в нём (${contents.join(', ')}), будут удалены без возможности восстановления.`
-          : `Объект «${name}» будет удалён.`
+          ? `Объект и всё, что в нём (${contents.join(', ')}), будут удалены без возможности восстановления.`
+          : 'Объект будет удалён.'
       }
       actions={[
         {
-          label: contents.length > 0 ? 'Удалить объект со всем содержимым' : 'Удалить объект',
+          label: 'Удалить',
           destructive: true,
           onSelect: () => project && onDelete(project.id),
         },

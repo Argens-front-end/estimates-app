@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Button, Input } from 'glisse'
 import type { Project } from '../lib/types'
 import { paths, useGoBack } from '../lib/router'
-import { BarButton, NavBar } from './ui/NavBar'
-import { Cell, Group } from './ui/Group'
+import { NavBar } from './ui/NavBar'
+import { Section } from './ui/Group'
 
 interface Props {
   /** `null` creates a new project. */
@@ -25,11 +26,15 @@ export function ProjectEditor({ project, onSave }: Props) {
     <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <NavBar
         title={isNew ? 'Новый объект' : 'Объект'}
-        left={<BarButton onClick={() => goBack(project ? paths.project(project.id) : paths.list())}>Отменить</BarButton>}
+        left={
+          <Button size="lg" onClick={() => goBack(project ? paths.project(project.id) : paths.list())}>
+            Отменить
+          </Button>
+        }
         right={
-          <BarButton bold disabled={!canSave} onClick={save}>
+          <Button variant="filled" size="lg" disabled={!canSave} onClick={save}>
             {isNew ? 'Создать' : 'Готово'}
-          </BarButton>
+          </Button>
         }
       />
       <form
@@ -38,20 +43,18 @@ export function ProjectEditor({ project, onSave }: Props) {
           save()
         }}
       >
-        <Group header="Название">
-          <label className="block">
-            <Cell>
-              <input
-                autoFocus
-                value={title}
-                placeholder="Например, Дом на Ленина"
-                enterKeyHint="done"
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full min-w-0 bg-transparent text-[17px] outline-none"
-              />
-            </Cell>
-          </label>
-        </Group>
+        <Section header="Название">
+          <Input
+            aria-label="Название объекта"
+            autoFocus
+            size="lg"
+            className="w-full"
+            value={title}
+            placeholder="Например, Дом на Ленина"
+            enterKeyHint="done"
+            onValueChange={setTitle}
+          />
+        </Section>
         <button type="submit" hidden />
       </form>
     </div>

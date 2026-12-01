@@ -5,7 +5,7 @@ import { estimateTotal, formatDate, formatMoney } from '../lib/money'
 import { paths } from '../lib/router'
 import { estimateDoc } from '../lib/exportDoc'
 import { ExportSheet } from './ExportSheet'
-import { ActionSheet } from './ui/Sheet'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 import { SwipeRow } from './ui/SwipeRow'
 import { Cell, Group } from './ui/Group'
 import { ChevronRight, Copy, Share, Trash } from './ui/icons'
@@ -59,11 +59,12 @@ export function EstimateRows({ estimates, project, header, footer, children, onD
 
       <ExportSheet doc={toExport && estimateDoc(toExport, project)} onClose={() => setToExport(null)} />
 
-      <ActionSheet
+      <ConfirmDialog
         open={toDelete !== null}
         onClose={() => setToDelete(null)}
-        message={`Смета «${toDelete?.title || 'Без названия'}» будет удалена без возможности восстановления.`}
-        actions={[{ label: 'Удалить смету', destructive: true, onSelect: () => toDelete && onDelete(toDelete.id) }]}
+        title={`Удалить «${toDelete?.title || 'Без названия'}»?`}
+        message="Смета будет удалена без возможности восстановления."
+        actions={[{ label: 'Удалить', destructive: true, onSelect: () => toDelete && onDelete(toDelete.id) }]}
       />
     </>
   )

@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { Glass } from 'glisse'
 
-/** Small iOS-style HUD banner that hides itself after a few seconds. */
+/** Small glass HUD banner that hides itself after a few seconds. */
 export function Toast({ message, onHide }: { message: string | null; onHide: () => void }) {
   useEffect(() => {
     if (!message) return
@@ -11,14 +12,16 @@ export function Toast({ message, onHide }: { message: string | null; onHide: () 
 
   if (!message) return null
   return createPortal(
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+48px)] z-60 flex justify-center px-6">
-      <div
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] z-60 flex justify-center px-6">
+      <Glass
+        variant="regular"
         role="status"
-        className="pointer-events-auto max-w-sm animate-fade-in rounded-[12px] bg-card/90 px-4 py-2.5 text-center text-[13px] shadow-lg ring-[0.5px] ring-sep backdrop-blur-xl"
+        className="pointer-events-auto max-w-sm animate-fade-in px-4 py-2.5 text-center text-[13px]"
+        style={{ borderRadius: 18 }}
         onClick={onHide}
       >
         {message}
-      </div>
+      </Glass>
     </div>,
     document.body,
   )

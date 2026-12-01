@@ -16,6 +16,9 @@
   --gray: #8e8e93;
   --sheet-bg: #f2f2f7;
   color-scheme: light;
+  /* Glisse accent colours follow the app's iOS palette. */
+  --lg-fill: var(--tint);
+  --lg-destructive: var(--red);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,13 +58,8 @@
   --color-gray: var(--gray);
   --color-sheet: var(--sheet-bg);
 
-  --animate-sheet-in: sheet-in 0.32s cubic-bezier(0.32, 0.72, 0, 1);
   --animate-fade-in: fade-in 0.25s ease-out;
 
-  @keyframes sheet-in {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }

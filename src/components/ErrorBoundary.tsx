@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Button } from 'glisse'
 
 interface Props {
   children: ReactNode
@@ -48,13 +49,9 @@ export class ErrorBoundary extends Component<Props, State> {
             {error.stack}
           </pre>
         )}
-        <button
-          type="button"
-          onClick={() => location.reload()}
-          className="h-11 rounded-full bg-tint px-6 text-[15px] font-semibold text-white active:opacity-70"
-        >
+        <Button variant="filled" size="lg" onClick={() => location.reload()}>
           Перезагрузить
-        </button>
+        </Button>
       </div>
     )
   }

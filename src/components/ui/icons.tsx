@@ -24,12 +24,6 @@ export const ChevronRight = (p: IconProps) => (
   </svg>
 )
 
-export const ChevronUpDown = (p: IconProps) => (
-  <svg viewBox="0 0 10 16" {...base({ strokeWidth: 1.8, ...p })}>
-    <path d="m1.5 5.5 3.5-3.5 3.5 3.5M1.5 10.5 5 14l3.5-3.5" />
-  </svg>
-)
-
 export const Plus = (p: IconProps) => (
   <svg viewBox="0 0 20 20" {...base({ strokeWidth: 2.2, ...p })}>
     <path d="M10 3v14M3 10h14" />
@@ -40,29 +34,6 @@ export const PlusCircleFill = (p: IconProps) => (
   <svg viewBox="0 0 24 24" aria-hidden {...p}>
     <circle cx="12" cy="12" r="11" fill="currentColor" />
     <path d="M12 7v10M7 12h10" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
-  </svg>
-)
-
-export const Ellipsis = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" aria-hidden {...p}>
-    <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    <circle cx="7.5" cy="12" r="1.5" fill="currentColor" />
-    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-    <circle cx="16.5" cy="12" r="1.5" fill="currentColor" />
-  </svg>
-)
-
-export const Search = (p: IconProps) => (
-  <svg viewBox="0 0 20 20" {...base({ strokeWidth: 2, ...p })}>
-    <circle cx="8.5" cy="8.5" r="6" />
-    <path d="m13 13 5 5" />
-  </svg>
-)
-
-export const XCircleFill = (p: IconProps) => (
-  <svg viewBox="0 0 20 20" aria-hidden {...p}>
-    <circle cx="10" cy="10" r="9" fill="currentColor" />
-    <path d="m7 7 6 6m0-6-6 6" stroke="var(--card)" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 )
 
@@ -128,5 +99,17 @@ export const Receipt = (p: IconProps) => (
   <svg viewBox="0 0 24 24" {...base({ strokeWidth: 1.8, ...p })}>
     <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
     <path d="M9 8h6M9 12h6M9 16h3" />
+  </svg>
+)
+
+export const Download = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...base({ strokeWidth: 1.8, ...p })}>
+    <path d="M12 3v12M8 11l4 4 4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2" />
+  </svg>
+)
+
+export const Pencil = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...base({ strokeWidth: 1.8, ...p })}>
+    <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />
   </svg>
 )

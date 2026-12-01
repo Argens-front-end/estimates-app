@@ -6,11 +6,12 @@ import { paths } from '../lib/router'
 import { type BackupData, exportBackup, readBackup } from '../lib/backup'
 import type { ImportResult } from '../lib/storage'
 import { Toast } from './ui/Toast'
-import { BarButton, NavBar } from './ui/NavBar'
-import { ActionSheet } from './ui/Sheet'
+import { Button, Menu, SearchField } from 'glisse'
+import { NavBar } from './ui/NavBar'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 import { SwipeRow } from './ui/SwipeRow'
 import { Cell, Group } from './ui/Group'
-import { ChevronRight, DocText, Ellipsis, Folder, FolderPlus, Search, Trash, XCircleFill } from './ui/icons'
+import { ChevronRight, DocText, Download, Folder, FolderPlus, Share, Trash } from './ui/icons'
 import { BottomBar } from './ui/BottomBar'
 import { ProjectDeleteSheet } from './ProjectDeleteSheet'
 
@@ -39,7 +40,6 @@ export function EstimateList({
   const [query, setQuery] = useState('')
   const [openSwipe, setOpenSwipe] = useState<string | null>(null)
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const hideToast = useCallback(() => setToast(null), [])
@@ -77,33 +77,36 @@ export function EstimateList({
   const isEmpty = projects.length === 0
 
   return (
-    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+60px)]">
+    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+84px)]">
       <NavBar
         title="Объекты"
         largeTitle
         right={
-          <BarButton label="Резервная копия" onClick={() => setMenuOpen(true)}>
-            <Ellipsis className="size-[21px]" />
-          </BarButton>
+          <Menu
+            aria-label="Резервная копия"
+            items={[
+              ...(!isEmpty ? [{ label: 'Сохранить копию', icon: <Share />, onSelect: () => void exportAll() }] : []),
+              { label: 'Восстановить из файла', icon: <Download />, onSelect: () => fileInput.current?.click() },
+              ...(!isEmpty
+                ? [
+                    'separator' as const,
+                    { label: 'Удалить все данные', icon: <Trash />, destructive: true, onSelect: () => setConfirmClear(true) },
+                  ]
+                : []),
+            ]}
+          />
         }
       >
         {!isEmpty && (
-          <label className="mt-1.5 flex h-8 items-center gap-1.5 rounded-[9px] bg-fill px-2 text-label2">
-            <Search className="size-3.5 shrink-0" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Поиск"
-              enterKeyHint="search"
-              className="h-full w-full min-w-0 bg-transparent text-[15px] text-label outline-none [&::-webkit-search-cancel-button]:hidden"
-            />
-            {query && (
-              <button type="button" aria-label="Очистить" onClick={() => setQuery('')} className="text-label3">
-                <XCircleFill className="size-4" />
-              </button>
-            )}
-          </label>
+          <SearchField
+            aria-label="Поиск"
+            placeholder="Поиск"
+            enterKeyHint="search"
+            size="lg"
+            className="mt-2 w-full"
+            value={query}
+            onValueChange={setQuery}
+          />
         )}
       </NavBar>
 
@@ -114,25 +117,24 @@ export function EstimateList({
           <p className="mt-1 text-[13px] text-label2">
             Создайте объект и добавьте в него сметы — всё сохранится в памяти этого браузера.
           </p>
-          <button
-            type="button"
-            onClick={onCreateProject}
-            className="mt-5 h-10 w-full rounded-[10px] bg-tint text-[15px] font-semibold text-white active:opacity-70"
-          >
+          <Button variant="filled" size="lg" className="mt-6 w-full" onClick={onCreateProject}>
             Создать объект
-          </button>
-          <button
-            type="button"
-            onClick={() => fileInput.current?.click()}
-            className="mt-2 h-10 w-full text-[15px] text-tint active:opacity-30"
-          >
+          </Button>
+          <Button size="lg" className="mt-2 w-full" onClick={() => fileInput.current?.click()}>
             Восстановить из резервной копии
-          </button>
+          </Button>
         </div>
       ) : filteredProjects.length === 0 ? (
         <p className="pt-16 text-center text-label2">Ничего не найдено</p>
       ) : (
-        <Group footer="Смахните объект влево, чтобы удалить его вместе со сметами и инвойсами.">
+        <Group
+          footer={
+            <>
+              Смахните объект влево, чтобы удалить его вместе со сметами и инвойсами. Данные хранятся только в этом
+              браузере — сохраняйте резервную копию через меню «⋯».
+            </>
+          }
+        >
           {filteredProjects.map((p) => (
             <SwipeRow
               key={p.id}
@@ -157,19 +159,16 @@ export function EstimateList({
       )}
 
       {!isEmpty && (
-        <BottomBar>
-          <div className="w-10" />
-          <div className="flex-1 text-center text-[10px] text-label2">
-            {projects.length} {plural(projects.length, 'объект', 'объекта', 'объектов')}
-          </div>
-          <button
-            type="button"
-            aria-label="Новый объект"
-            onClick={onCreateProject}
-            className="flex size-10 items-center justify-center text-tint active:opacity-30"
-          >
-            <FolderPlus className="size-6" />
-          </button>
+        <BottomBar
+          summary={
+            <div className="py-1.5 text-center text-[13px] text-label2">
+              {projects.length} {plural(projects.length, 'объект', 'объекта', 'объектов')}
+            </div>
+          }
+        >
+          <Button variant="filled" size="lg" icon={<FolderPlus />} onClick={onCreateProject}>
+            Объект
+          </Button>
         </BottomBar>
       )}
 
@@ -184,19 +183,7 @@ export function EstimateList({
         }}
       />
 
-      <ActionSheet
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        title="Резервная копия"
-        message="Сметы хранятся только в этом браузере. Сохраните копию в файл, чтобы перенести их на другое устройство или не потерять при очистке браузера."
-        actions={[
-          ...(!isEmpty ? [{ label: 'Сохранить копию', onSelect: () => void exportAll() }] : []),
-          { label: 'Восстановить из файла', onSelect: () => fileInput.current?.click() },
-          ...(!isEmpty ? [{ label: 'Удалить все данные', destructive: true, onSelect: () => setConfirmClear(true) }] : []),
-        ]}
-      />
-
-      <ActionSheet
+      <ConfirmDialog
         open={confirmClear}
         onClose={() => setConfirmClear(false)}
         title="Удалить все данные?"

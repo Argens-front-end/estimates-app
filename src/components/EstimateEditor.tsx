@@ -6,12 +6,13 @@ import { useNavigate } from 'react-router'
 import { paths } from '../lib/router'
 import { type ExportFormat, estimateDoc, exportDoc } from '../lib/exportDoc'
 import { ExportSheet } from './ExportSheet'
-import { BarButton, NavBar } from './ui/NavBar'
-import { ActionSheet } from './ui/Sheet'
+import { Button, Input, Menu, Select } from 'glisse'
+import { BackButton, NavBar } from './ui/NavBar'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 import { SwipeRow } from './ui/SwipeRow'
-import { BottomBar } from './ui/BottomBar'
-import { Cell, Group } from './ui/Group'
-import { ChevronLeft, ChevronRight, ChevronUpDown, Ellipsis, Plus, Share, Trash } from './ui/icons'
+import { BottomBar, TotalSummary } from './ui/BottomBar'
+import { Cell, Group, Section } from './ui/Group'
+import { ChevronRight, Copy, Plus, Share, Trash } from './ui/icons'
 
 interface Props {
   estimate: Estimate
@@ -24,7 +25,6 @@ interface Props {
 export function EstimateEditor({ estimate, projects, onChange, onDelete, onDuplicate }: Props) {
   const navigate = useNavigate()
   const [openSwipe, setOpenSwipe] = useState<string | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
@@ -50,56 +50,54 @@ export function EstimateEditor({ estimate, projects, onChange, onDelete, onDupli
     : [estimate.currency, ...CURRENCIES]
 
   return (
-    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+72px)]">
+    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+96px)]">
       <NavBar
         title={estimate.title || 'Без названия'}
         left={
-          <BarButton onClick={() => navigate(parentPath)}>
-            <ChevronLeft className="h-[17px] w-[10px] shrink-0" />
-            <span className="max-w-[28vw] truncate sm:max-w-40">{project ? project.title || 'Объект' : 'Объекты'}</span>
-          </BarButton>
+          <BackButton label={project ? project.title || 'Объект' : 'Объекты'} onClick={() => void navigate(parentPath)} />
         }
         right={
-          <BarButton label="Действия" onClick={() => setMenuOpen(true)}>
-            <Ellipsis className="size-[21px]" />
-          </BarButton>
+          <Menu
+            aria-label="Действия"
+            items={[
+              { label: 'Экспорт…', icon: <Share />, onSelect: () => setExportOpen(true) },
+              {
+                label: 'Дублировать',
+                icon: <Copy />,
+                onSelect: () => {
+                  const copy = onDuplicate(estimate.id)
+                  if (copy) void navigate(paths.estimate(copy.id))
+                },
+              },
+              'separator',
+              { label: 'Удалить смету', icon: <Trash />, destructive: true, onSelect: () => setConfirmDelete(true) },
+            ]}
+          />
         }
       />
 
-      <Group>
-        <label className="block">
-          <Cell>
-            <input
-              autoFocus={!estimate.title && estimate.rows.length === 0}
-              value={estimate.title}
-              placeholder="Название сметы"
-              enterKeyHint="done"
-              onChange={(e) => set({ title: e.target.value })}
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              className="w-full min-w-0 bg-transparent text-[17px] font-semibold outline-none"
-            />
-          </Cell>
-        </label>
-        <label className="relative block active:bg-card-pressed">
-          <Cell>
-            <span className="flex-1">Валюта</span>
-            <span className="text-label2">{estimate.currency}</span>
-            <ChevronUpDown className="h-3 w-2 text-label3" />
-          </Cell>
-          <select
+      <Section>
+        <Input
+          aria-label="Название сметы"
+          autoFocus={!estimate.title && estimate.rows.length === 0}
+          size="lg"
+          className="w-full"
+          value={estimate.title}
+          placeholder="Название сметы"
+          enterKeyHint="done"
+          onValueChange={(title) => set({ title })}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+        <div className="mt-2 flex items-center justify-between gap-3 pl-4">
+          <span>Валюта</span>
+          <Select
             aria-label="Валюта"
             value={estimate.currency}
-            onChange={(e) => set({ currency: e.target.value })}
-            className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
-          >
-            {currencies.map((c) => (
-              <option key={c} value={c}>
-                {c} — {currencyName(c)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </Group>
+            onValueChange={(currency) => set({ currency })}
+            items={currencies.map((c) => ({ value: c, label: `${c} — ${currencyName(c)}` }))}
+          />
+        </div>
+      </Section>
 
       <Group
         header={`Позиции${estimate.rows.length ? ` · ${estimate.rows.length}` : ''}`}
@@ -137,42 +135,18 @@ export function EstimateEditor({ estimate, projects, onChange, onDelete, onDupli
         </button>
       </Group>
 
-      <BottomBar>
-        <div className="min-w-0 flex-1 pl-2">
-          <div className="text-[11px] text-label2">
-            Итого · {estimate.rows.length} {plural(estimate.rows.length, 'позиция', 'позиции', 'позиций')}
-          </div>
-          <div className="truncate text-[18px] leading-6 font-bold tabular-nums">
-            {formatMoney(estimateTotal(estimate), estimate.currency)}
-          </div>
-        </div>
-        <button
-          type="button"
-          disabled={exporting}
-          onClick={() => setExportOpen(true)}
-          className="my-1.5 flex h-8 shrink-0 items-center gap-1 rounded-full bg-tint px-3.5 text-[14px] font-semibold text-white active:opacity-70 disabled:opacity-60"
-        >
-          <Share className="size-[15px]" />
-          {exporting ? 'Готовлю…' : 'Экспорт'}
-        </button>
+      <BottomBar
+        summary={
+          <TotalSummary
+            caption={`Итого · ${estimate.rows.length} ${plural(estimate.rows.length, 'позиция', 'позиции', 'позиций')}`}
+            total={formatMoney(estimateTotal(estimate), estimate.currency)}
+          />
+        }
+      >
+        <Button variant="filled" size="lg" icon={<Share />} loading={exporting} onClick={() => setExportOpen(true)}>
+          Экспорт
+        </Button>
       </BottomBar>
-
-      <ActionSheet
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        title={estimate.title || 'Без названия'}
-        actions={[
-          { label: 'Экспорт…', onSelect: () => setExportOpen(true) },
-          {
-            label: 'Дублировать',
-            onSelect: () => {
-              const copy = onDuplicate(estimate.id)
-              if (copy) void navigate(paths.estimate(copy.id))
-            },
-          },
-          { label: 'Удалить смету', destructive: true, onSelect: () => setConfirmDelete(true) },
-        ]}
-      />
 
       <ExportSheet
         doc={exportOpen ? estimateDoc(estimate, project) : null}
@@ -180,13 +154,14 @@ export function EstimateEditor({ estimate, projects, onChange, onDelete, onDupli
         onExport={(format) => void runExport(format)}
       />
 
-      <ActionSheet
+      <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
+        title={`Удалить «${estimate.title || 'Без названия'}»?`}
         message="Смета будет удалена без возможности восстановления."
         actions={[
           {
-            label: 'Удалить смету',
+            label: 'Удалить',
             destructive: true,
             onSelect: () => {
               onDelete(estimate.id)

@@ -13,7 +13,8 @@ export function ExportSheet({ doc, onClose, onExport }: Props) {
     <ActionSheet
       open={doc !== null}
       onClose={onClose}
-      title={`Экспорт «${doc?.fileName ?? ''}»`}
+      title="Экспорт"
+      message={doc ? `«${doc.fileName}»` : undefined}
       actions={EXPORT_FORMATS.map(({ format, label }) => ({
         label,
         onSelect: () => {

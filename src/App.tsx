@@ -8,8 +8,7 @@ import { ProjectEditor } from './components/ProjectEditor'
 import { ProjectView } from './components/ProjectView'
 import { RowEditor } from './components/RowEditor'
 import { UpdateBanner } from './components/UpdateBanner'
-import { NavBar, BarButton } from './components/ui/NavBar'
-import { ChevronLeft } from './components/ui/icons'
+import { BackButton, NavBar } from './components/ui/NavBar'
 import { Toast } from './components/ui/Toast'
 import { NEW_ROW, paths, useGoBack } from './lib/router'
 import { useEstimates } from './lib/storage'
@@ -206,14 +205,7 @@ function NotFound({ message = 'Смета не найдена' }: { message?: st
   const navigate = useNavigate()
   return (
     <>
-      <NavBar
-        left={
-          <BarButton onClick={() => void navigate(paths.list())}>
-            <ChevronLeft className="h-[17px] w-[10px]" />
-            Объекты
-          </BarButton>
-        }
-      />
+      <NavBar left={<BackButton label="Объекты" onClick={() => void navigate(paths.list())} />} />
       <p className="pt-24 text-center text-label2">{message}</p>
     </>
   )

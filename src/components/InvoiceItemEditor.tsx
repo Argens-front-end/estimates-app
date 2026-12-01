@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import { Button } from 'glisse'
 import type { Invoice, InvoiceItemLine } from '../lib/types'
 import { currencySymbol } from '../lib/money'
 import { uid } from '../lib/storage'
 import { paths, useGoBack } from '../lib/router'
 import { NumberInput } from './NumberInput'
-import { BarButton, NavBar } from './ui/NavBar'
-import { Cell, Group } from './ui/Group'
+import { NavBar } from './ui/NavBar'
+import { Group, Section } from './ui/Group'
+import { Trash } from './ui/icons'
 
 interface Props {
   invoice: Invoice
@@ -46,7 +48,13 @@ export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
   if (!found) {
     return (
       <>
-        <NavBar left={<BarButton onClick={close}>Назад</BarButton>} />
+        <NavBar
+          left={
+            <Button size="lg" onClick={close}>
+              Назад
+            </Button>
+          }
+        />
         <p className="pt-24 text-center text-label2">Позиция не найдена</p>
       </>
     )
@@ -56,11 +64,15 @@ export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
     <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <NavBar
         title={isNew ? 'Новая позиция' : 'Позиция'}
-        left={<BarButton onClick={close}>Отменить</BarButton>}
+        left={
+          <Button size="lg" onClick={close}>
+            Отменить
+          </Button>
+        }
         right={
-          <BarButton bold disabled={!canSave} onClick={save}>
+          <Button variant="filled" size="lg" disabled={!canSave} onClick={save}>
             {isNew ? 'Добавить' : 'Готово'}
-          </BarButton>
+          </Button>
         }
       />
       <form
@@ -70,7 +82,7 @@ export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
         }}
       >
         <Group header="Наименование">
-          <div className="px-3 py-2">
+          <div className="px-4 py-2.5">
             <textarea
               autoFocus={isNew}
               rows={2}
@@ -83,28 +95,24 @@ export function InvoiceItemEditor({ invoice, lineId, onChange }: Props) {
           </div>
         </Group>
 
-        <Group>
-          <label className="block">
-            <Cell>
-              <span className="shrink-0 font-semibold">Сумма</span>
-              <NumberInput
-                aria-label="Сумма"
-                enterKeyHint="done"
-                value={draft.amount}
-                onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
-                className="w-full min-w-0 bg-transparent text-right text-[15px] font-semibold tabular-nums outline-none"
-              />
-              <span className="shrink-0 text-label2">{currencySymbol(invoice.currency)}</span>
-            </Cell>
-          </label>
-        </Group>
+        <Section header="Сумма">
+          <NumberInput
+            aria-label="Сумма"
+            enterKeyHint="done"
+            size="lg"
+            className="w-full font-semibold tabular-nums"
+            value={draft.amount}
+            onChange={(amount) => setDraft((d) => ({ ...d, amount }))}
+            trailing={currencySymbol(invoice.currency)}
+          />
+        </Section>
 
         {!isNew && (
-          <Group>
-            <button type="button" onClick={remove} className="h-10 w-full text-center text-red active:bg-card-pressed">
+          <Section>
+            <Button destructive size="lg" icon={<Trash />} className="w-full" onClick={remove}>
               Удалить позицию
-            </button>
-          </Group>
+            </Button>
+          </Section>
         )}
         <button type="submit" hidden />
       </form>

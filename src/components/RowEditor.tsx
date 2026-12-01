@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { Button, Input } from 'glisse'
 import type { EstimateRow } from '../lib/types'
 import { UNITS } from '../lib/types'
 import { currencySymbol, formatMoney, rowSum } from '../lib/money'
 import { newRow } from '../lib/storage'
 import { useGoBack } from '../lib/router'
 import { NumberInput } from './NumberInput'
-import { BarButton, NavBar } from './ui/NavBar'
-import { Cell, Group } from './ui/Group'
-import { ArrowDown, ArrowUp } from './ui/icons'
+import { NavBar } from './ui/NavBar'
+import { Group, Section } from './ui/Group'
+import { ArrowDown, ArrowUp, Trash } from './ui/icons'
 
 interface Props {
   rows: EstimateRow[]
@@ -18,8 +19,6 @@ interface Props {
   backPath: string
   onChange: (rows: EstimateRow[]) => void
 }
-
-const fieldClass = 'w-full min-w-0 bg-transparent text-right text-[15px] tabular-nums outline-none'
 
 /** Full-screen page for adding or editing a single priced row (estimate row or invoice item). */
 export function RowEditor({ rows, currency, rowId, backPath, onChange }: Props) {
@@ -61,7 +60,13 @@ export function RowEditor({ rows, currency, rowId, backPath, onChange }: Props) 
   if (!found) {
     return (
       <>
-        <NavBar left={<BarButton onClick={close}>Назад</BarButton>} />
+        <NavBar
+          left={
+            <Button size="lg" onClick={close}>
+              Назад
+            </Button>
+          }
+        />
         <p className="pt-24 text-center text-label2">Позиция не найдена</p>
       </>
     )
@@ -71,11 +76,15 @@ export function RowEditor({ rows, currency, rowId, backPath, onChange }: Props) 
     <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <NavBar
         title={isNew ? 'Новая позиция' : 'Позиция'}
-        left={<BarButton onClick={close}>Отменить</BarButton>}
+        left={
+          <Button size="lg" onClick={close}>
+            Отменить
+          </Button>
+        }
         right={
-          <BarButton bold disabled={!canSave} onClick={save}>
+          <Button variant="filled" size="lg" disabled={!canSave} onClick={save}>
             {isNew ? 'Добавить' : 'Готово'}
-          </BarButton>
+          </Button>
         }
       />
       <form
@@ -85,7 +94,7 @@ export function RowEditor({ rows, currency, rowId, backPath, onChange }: Props) 
         }}
       >
         <Group header="Наименование">
-          <div className="px-3 py-2">
+          <div className="px-4 py-2.5">
             <textarea
               autoFocus={isNew}
               rows={2}
@@ -98,92 +107,73 @@ export function RowEditor({ rows, currency, rowId, backPath, onChange }: Props) 
           </div>
         </Group>
 
-        <Group>
-          <label className="block">
-            <Cell>
-              <span className="shrink-0">Количество</span>
-              <NumberInput
-                aria-label="Количество"
-                value={draft.quantity}
-                onChange={(quantity) => set({ quantity })}
-                className={fieldClass}
-              />
-              <span className="shrink-0 text-label2">{draft.unit}</span>
-            </Cell>
-          </label>
-          <label className="block">
-            <Cell>
-              <span className="shrink-0">Цена за ед.</span>
-              <NumberInput
-                aria-label="Цена за единицу"
-                enterKeyHint="done"
-                value={draft.price}
-                onChange={(price) => set({ price })}
-                className={fieldClass}
-              />
-              <span className="shrink-0 text-label2">{currencySymbol(currency)}</span>
-            </Cell>
-          </label>
-          <Cell>
-            <span className="flex-1 font-semibold">Сумма</span>
-            <span className="font-semibold tabular-nums">{formatMoney(rowSum(draft), currency)}</span>
-          </Cell>
-        </Group>
+        <Section
+          header="Количество и цена"
+          className="grid grid-cols-2 gap-2"
+          footer={
+            <span className="text-[15px] font-semibold text-label">
+              Сумма: <span className="tabular-nums">{formatMoney(rowSum(draft), currency)}</span>
+            </span>
+          }
+        >
+          <NumberInput
+            aria-label="Количество"
+            size="lg"
+            className="min-w-0 tabular-nums"
+            value={draft.quantity}
+            onChange={(quantity) => set({ quantity })}
+            trailing={draft.unit || undefined}
+          />
+          <NumberInput
+            aria-label="Цена за единицу"
+            enterKeyHint="done"
+            size="lg"
+            className="min-w-0 tabular-nums"
+            value={draft.price}
+            onChange={(price) => set({ price })}
+            trailing={`${currencySymbol(currency)}/ед.`}
+          />
+        </Section>
 
-        <Group header="Единица измерения">
-          <div className="flex flex-wrap gap-1.5 p-2.5">
+        <Section header="Единица измерения">
+          <div className="flex flex-wrap gap-1.5">
             {UNITS.map((u) => (
-              <button
+              <Button
                 key={u}
-                type="button"
+                size="md"
+                variant={draft.unit === u ? 'filled' : 'glass'}
+                aria-pressed={draft.unit === u}
                 onClick={() => set({ unit: u })}
-                className={`h-7 min-w-10 rounded-full px-3 text-[13px] transition-colors active:scale-95 ${
-                  draft.unit === u ? 'bg-tint font-medium text-white' : 'bg-fill text-label'
-                }`}
               >
                 {u}
-              </button>
+              </Button>
             ))}
           </div>
-          <label className="block border-t-[0.5px] border-sep">
-            <Cell>
-              <span className="shrink-0">Своя</span>
-              <input
-                aria-label="Своя единица измерения"
-                value={isPresetUnit ? '' : draft.unit}
-                placeholder="напр. рулон"
-                onChange={(e) => set({ unit: e.target.value })}
-                className="w-full min-w-0 bg-transparent text-right outline-none"
-              />
-            </Cell>
-          </label>
-        </Group>
+          <Input
+            aria-label="Своя единица измерения"
+            size="lg"
+            className="mt-2 w-full"
+            value={isPresetUnit ? '' : draft.unit}
+            placeholder="Своя, напр. рулон"
+            onValueChange={(unit) => set({ unit })}
+          />
+        </Section>
 
         {!isNew && (
           <>
-            <Group>
-              <button type="button" disabled={!canMoveUp} onClick={() => move(-1)} className="block w-full text-left text-tint active:bg-card-pressed disabled:text-label3">
-                <Cell>
-                  <ArrowUp className="size-4" />
-                  Переместить выше
-                </Cell>
-              </button>
-              <button type="button" disabled={!canMoveDown} onClick={() => move(1)} className="block w-full text-left text-tint active:bg-card-pressed disabled:text-label3">
-                <Cell>
-                  <ArrowDown className="size-4" />
-                  Переместить ниже
-                </Cell>
-              </button>
-            </Group>
-            <Group>
-              <button
-                type="button"
-                onClick={remove}
-                className="h-10 w-full text-center text-red active:bg-card-pressed"
-              >
+            <Section className="grid grid-cols-2 gap-2">
+              <Button size="lg" icon={<ArrowUp />} disabled={!canMoveUp} onClick={() => move(-1)}>
+                Выше
+              </Button>
+              <Button size="lg" icon={<ArrowDown />} disabled={!canMoveDown} onClick={() => move(1)}>
+                Ниже
+              </Button>
+            </Section>
+            <Section>
+              <Button destructive size="lg" icon={<Trash />} className="w-full" onClick={remove}>
                 Удалить позицию
-              </button>
-            </Group>
+              </Button>
+            </Section>
           </>
         )}
         <button type="submit" hidden />

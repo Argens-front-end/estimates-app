@@ -1,6 +1,7 @@
-import { useState, type InputHTMLAttributes } from 'react'
+import { useState } from 'react'
+import { Input, type InputProps } from 'glisse'
 
-type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
+type Props = Omit<InputProps, 'value' | 'defaultValue' | 'onValueChange'> & {
   value: number
   onChange: (value: number) => void
 }
@@ -12,27 +13,29 @@ const parse = (text: string) => {
 
 const display = (value: number) => (value === 0 ? '' : String(value).replace('.', ','))
 
-/** Numeric input that accepts both "," and "." as decimal separator and keeps partial input like "1,". */
-export function NumberInput({ value, onChange, ...rest }: Props) {
+/** Glass numeric field that accepts both "," and "." as decimal separator and keeps partial input like "1,". */
+export function NumberInput({ value, onChange, onBlur, ...rest }: Props) {
   const [text, setText] = useState(display(value))
 
   if (parse(text) !== value) setText(display(value))
 
   return (
-    <input
+    <Input
       placeholder="0"
+      enterKeyHint="next"
       {...rest}
       inputMode="decimal"
-      enterKeyHint="next"
       value={text}
       onFocus={(e) => e.target.select()}
-      onChange={(e) => {
-        const next = e.target.value
+      onValueChange={(next) => {
         if (!/^-?[\d\s]*[.,]?\d*$/.test(next)) return
         setText(next)
         onChange(parse(next))
       }}
-      onBlur={() => setText(display(value))}
+      onBlur={(e) => {
+        setText(display(value))
+        onBlur?.(e)
+      }}
     />
   )
 }

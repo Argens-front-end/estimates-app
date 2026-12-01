@@ -1,17 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { Estimate, Invoice, Project } from '../lib/types'
 import { type Totals, addToTotals, formatDate, formatTotals, formatTotalsMap, plural } from '../lib/money'
 import { formatInvoiceTotal, invoiceLabel, invoiceTotals } from '../lib/invoice'
 import { invoiceDoc } from '../lib/exportDoc'
 import { type ProjectTab, paths } from '../lib/router'
-import { BarButton, NavBar } from './ui/NavBar'
-import { ActionSheet } from './ui/Sheet'
-import { BottomBar } from './ui/BottomBar'
+import { Menu, SegmentedControl } from 'glisse'
+import { BackButton, NavBar } from './ui/NavBar'
+import { ConfirmDialog } from './ui/ConfirmDialog'
+import { BottomBar, TotalSummary } from './ui/BottomBar'
 import { Cell, Group } from './ui/Group'
-import { Segmented } from './ui/Segmented'
 import { SwipeRow } from './ui/SwipeRow'
-import { ChevronLeft, ChevronRight, DocText, Ellipsis, Plus, Receipt, Share, Trash } from './ui/icons'
+import { ChevronRight, DocText, Pencil, Plus, Receipt, Share, Trash } from './ui/icons'
 import { EstimateRows } from './EstimateRows'
 import { ExportSheet } from './ExportSheet'
 import { ProjectDeleteSheet } from './ProjectDeleteSheet'
@@ -45,7 +45,6 @@ export function ProjectView({
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab: ProjectTab = searchParams.get('tab') === 'invoices' ? 'invoices' : 'estimates'
-  const [menuOpen, setMenuOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const name = project.title || 'Без названия'
 
@@ -54,43 +53,36 @@ export function ProjectView({
   const count = tab === 'estimates' ? estimates.length : invoices.length
 
   return (
-    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+72px)]">
+    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+96px)]">
       <NavBar
         title={name}
         largeTitle
-        left={
-          <BarButton onClick={() => navigate(paths.list())}>
-            <ChevronLeft className="h-[17px] w-[10px]" />
-            Объекты
-          </BarButton>
-        }
+        left={<BackButton label="Объекты" onClick={() => void navigate(paths.list())} />}
         right={
-          <BarButton label="Действия" onClick={() => setMenuOpen(true)}>
-            <Ellipsis className="size-[21px]" />
-          </BarButton>
+          <Menu
+            aria-label="Действия"
+            items={[
+              { label: 'Новая смета', icon: <DocText />, onSelect: onCreateEstimate },
+              { label: 'Новый инвойс', icon: <Receipt />, onSelect: onCreateInvoice },
+              { label: 'Изменить объект', icon: <Pencil />, onSelect: () => void navigate(paths.editProject(project.id)) },
+              'separator',
+              { label: 'Удалить объект', icon: <Trash />, destructive: true, onSelect: () => setConfirmDelete(true) },
+            ]}
+          />
         }
       >
-        <div className="mt-2">
-          <Segmented
+        {/* Glisse sizes segments by --lg-tab-width and places its thumb by the same width, so the control is made
+            full-width by splitting the container's width (cqw) between the segments, not by stretching it. */}
+        <div className="@container mt-2">
+          <SegmentedControl
+            aria-label="Раздел объекта"
+            size="lg"
+            style={{ '--lg-tab-width': 'calc(100cqw / 2)' } as CSSProperties}
             value={tab}
-            onChange={(t) =>
-              setSearchParams(t === 'invoices' ? { tab: t } : {}, {
-                replace: true,
-              })
-            }
-            options={[
-              {
-                value: 'estimates',
-                label: 'Сметы',
-                icon: <DocText className="size-4" />,
-                badge: estimates.length,
-              },
-              {
-                value: 'invoices',
-                label: 'Инвойсы',
-                icon: <Receipt className="size-4" />,
-                badge: invoices.length,
-              },
+            onValueChange={(t) => setSearchParams(t === 'invoices' ? { tab: t } : {}, { replace: true })}
+            items={[
+              { value: 'estimates', label: <TabLabel label="Сметы" count={estimates.length} /> },
+              { value: 'invoices', label: <TabLabel label="Инвойсы" count={invoices.length} /> },
             ]}
           />
         </div>
@@ -126,39 +118,19 @@ export function ProjectView({
       </div>
 
       {count > 0 && (
-        <BottomBar>
-          <div className="min-w-0 flex-1 pl-2">
-            <div className="text-[11px] text-label2">
-              Итого · {count}{' '}
-              {tab === 'estimates'
-                ? plural(count, 'смета', 'сметы', 'смет')
-                : plural(count, 'инвойс', 'инвойса', 'инвойсов')}
-            </div>
-            <div className="truncate py-0.5 text-[18px] leading-6 font-bold tabular-nums">
-              {tab === 'estimates' ? formatTotals(estimates) : formatTotalsMap(invoicesTotal, invoices[0]?.currency)}
-            </div>
-          </div>
-        </BottomBar>
+        <BottomBar
+          summary={
+            <TotalSummary
+              caption={`Итого · ${count} ${
+                tab === 'estimates'
+                  ? plural(count, 'смета', 'сметы', 'смет')
+                  : plural(count, 'инвойс', 'инвойса', 'инвойсов')
+              }`}
+              total={tab === 'estimates' ? formatTotals(estimates) : formatTotalsMap(invoicesTotal, invoices[0]?.currency)}
+            />
+          }
+        />
       )}
-
-      <ActionSheet
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        title={name}
-        actions={[
-          { label: 'Новая смета', onSelect: onCreateEstimate },
-          { label: 'Новый инвойс', onSelect: onCreateInvoice },
-          {
-            label: 'Изменить объект',
-            onSelect: () => void navigate(paths.editProject(project.id)),
-          },
-          {
-            label: 'Удалить объект',
-            destructive: true,
-            onSelect: () => setConfirmDelete(true),
-          },
-        ]}
-      />
 
       <ProjectDeleteSheet
         project={confirmDelete ? project : null}
@@ -171,6 +143,15 @@ export function ProjectView({
         }}
       />
     </div>
+  )
+}
+
+function TabLabel({ label, count }: { label: string; count: number }) {
+  return (
+    <span className="flex items-center justify-center gap-1.5">
+      {label}
+      {count > 0 && <span className="text-[12px] font-normal text-label2 tabular-nums">{count}</span>}
+    </span>
   )
 }
 
@@ -245,13 +226,14 @@ function InvoiceRows({
 
       <ExportSheet doc={toExport && invoiceDoc(toExport, estimates, project)} onClose={() => setToExport(null)} />
 
-      <ActionSheet
+      <ConfirmDialog
         open={toDelete !== null}
         onClose={() => setToDelete(null)}
-        message={`Инвойс «${toDelete ? invoiceLabel(toDelete) : ''}» будет удалён без возможности восстановления.`}
+        title={`Удалить «${toDelete ? invoiceLabel(toDelete) : ''}»?`}
+        message="Инвойс будет удалён без возможности восстановления."
         actions={[
           {
-            label: 'Удалить инвойс',
+            label: 'Удалить',
             destructive: true,
             onSelect: () => toDelete && onDelete(toDelete.id),
           },
