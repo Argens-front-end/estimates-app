@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import { paths } from '../lib/router'
 import { type ExportFormat, estimateDoc, exportDoc } from '../lib/exportDoc'
 import { ExportSheet } from './ExportSheet'
-import { Button, Input, Menu, Select } from 'glisse'
+import { Button, Combobox, Input, Menu } from 'glisse'
 import { BackButton, NavBar } from './ui/NavBar'
 import { ConfirmDialog } from './ui/ConfirmDialog'
 import { SwipeRow } from './ui/SwipeRow'
@@ -90,11 +90,15 @@ export function EstimateEditor({ estimate, projects, onChange, onDelete, onDupli
         />
         <div className="mt-2 flex items-center justify-between gap-3 pl-4">
           <span>Валюта</span>
-          <Select
+          <Combobox
             aria-label="Валюта"
+            placeholder="Код или название"
+            className="min-w-0 flex-1 sm:max-w-72"
             value={estimate.currency}
-            onValueChange={(currency) => set({ currency })}
+            // Clearing the field to search shouldn't leave the estimate without a currency.
+            onValueChange={(currency) => currency && set({ currency })}
             items={currencies.map((c) => ({ value: c, label: `${c} — ${currencyName(c)}` }))}
+            empty="Валюта не найдена"
           />
         </div>
       </Section>
