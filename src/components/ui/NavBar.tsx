@@ -54,21 +54,23 @@ export function NavBar({ title, largeTitle, left, right, children }: Props) {
   const { scrolled, titleHidden, animate } = useBarState(headerRef, titleRef)
   const showCompact = !largeTitle || titleHidden
   const fade = animate ? 'transition-opacity duration-200' : ''
-  // WebKit (iOS PWA) keeps applying a backdrop-filter even at opacity 0 / visibility hidden, frosting the bar
-  // and its glass buttons, so the blur exists only while the bar is shown or fading out.
-  const [fadingOut, setFadingOut] = useState(false)
-  if (scrolled !== fadingOut && (scrolled || !animate)) setFadingOut(scrolled)
-  const blurred = scrolled || (fadingOut && animate)
 
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
+      {/* At the top the header gets an opaque page-coloured background (looks identical): iOS 26 looks for a
+          fixed/sticky header with a visible background at the top edge and otherwise draws its own blurred
+          edge over the status bar area, frosting the title and buttons until the bar background appears. */}
+      <header
+        ref={headerRef}
+        className={`sticky top-0 z-30 pt-[env(safe-area-inset-top)] ${
+          animate ? 'transition-colors duration-200' : ''
+        } ${scrolled ? '' : 'bg-bg'}`}
+      >
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-x-0 top-0 -bottom-5 bg-bg/80 mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)] ${
-            blurred ? 'backdrop-blur-xl' : ''
-          } ${fade} ${scrolled ? 'opacity-100' : 'opacity-0'}`}
-          onTransitionEnd={() => !scrolled && setFadingOut(false)}
+          className={`pointer-events-none absolute inset-x-0 top-0 -bottom-5 bg-bg/80 mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)] backdrop-blur-xl ${fade} ${
+            scrolled ? 'opacity-100' : 'opacity-0'
+          }`}
         />
         <div className="relative mx-auto grid h-14 max-w-2xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3">
           <div className="flex min-w-0 items-center justify-start gap-2">{left}</div>
